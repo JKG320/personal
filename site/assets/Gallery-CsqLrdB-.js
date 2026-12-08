@@ -10,7 +10,7 @@ import {
   j as mt,
   p as K_,
   c as eE,
-} from "./index-DtrH3oks.js?v=archive-entry-14";
+} from "./index-DtrH3oks.js?v=responsive-scroll-15";
 const Tf = "180",
   tE = { LEFT: 0, MIDDLE: 1, RIGHT: 2, ROTATE: 0, DOLLY: 1, PAN: 2 },
   nE = { ROTATE: 0, PAN: 1, DOLLY_PAN: 2, DOLLY_ROTATE: 3 },
@@ -46849,8 +46849,8 @@ const pD = `
 `;
 function gD({ config: s, selected }) {
   const bloomMaterial=Ze.useRef(null);
-  const {advance:renderBloom,get:bloomScene}=uM();
-  Ze.useEffect(()=>subscribeColorBloom(()=>renderBloom(bloomScene().clock.elapsedTime,false)),[renderBloom,bloomScene]);
+  // One scheduler owns rendering; bloom updates must not render a second frame.
+  Ze.useEffect(()=>subscribeColorBloom(()=>window.dispatchEvent(new Event('project:motion'))),[]);
   const target = Ze.useMemo(
     () => ({
       centerColor: { value: new Oe(s.gradientCenter) },
@@ -46915,9 +46915,10 @@ function vD({ fps: s, settleMs: e, isMoving: t }) {
         g = 0,
         _ = i().clock.elapsedTime,
         b = 0,
-        M = !1;
+        M = !1,
+        visible = !0;
       function S(E) {
-        if (((p = null), M || document.hidden)) return;
+        if (((p = null), M || document.hidden || !visible)) return;
         const L = E - m;
         if (m === 0 || L >= h - 0.25) {
           const N = g === 0 ? 1 / s : Math.min((E - g) / 1e3, 0.05);
@@ -46936,7 +46937,7 @@ function vD({ fps: s, settleMs: e, isMoving: t }) {
       function y() {
         ((b = performance.now() + e),
           d && (c.dataset.renderLoop = "settling"),
-          !(M || document.hidden || p !== null) &&
+          !(M || document.hidden || !visible || p !== null) &&
             ((m = 0), (g = 0), (p = requestAnimationFrame(S))));
       }
       function w() {
@@ -46951,9 +46952,20 @@ function vD({ fps: s, settleMs: e, isMoving: t }) {
         "wheel",
         "webglcontextrestored",
       ];
+      const observer = new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting && entry.intersectionRect.height > 2;
+        if (visible) y();
+        else {
+          if (p !== null) cancelAnimationFrame(p);
+          p = null;
+          if (d) c.dataset.renderLoop = 'offscreen';
+        }
+      }, {threshold: [0, 0.005]});
+      observer.observe(c);
       return (
         T.forEach((E) => c.addEventListener(E, y, { passive: !0 })),
         window.addEventListener("home:motion", y),
+        window.addEventListener("project:motion", y),
         window.addEventListener("pointerup", y),
         window.addEventListener("pointercancel", y),
         document.addEventListener("visibilitychange", w),
@@ -46963,9 +46975,11 @@ function vD({ fps: s, settleMs: e, isMoving: t }) {
             p !== null && cancelAnimationFrame(p),
             T.forEach((E) => c.removeEventListener(E, y)),
             window.removeEventListener("home:motion", y),
+            window.removeEventListener("project:motion", y),
             window.removeEventListener("pointerup", y),
             window.removeEventListener("pointercancel", y),
-            document.removeEventListener("visibilitychange", w));
+            document.removeEventListener("visibilitychange", w),
+            observer.disconnect());
         }
       );
     }, [n, i, a, s, e, t, l.width, l.height]),
@@ -47061,6 +47075,7 @@ function xD({
   onDragging: a,
 }) {
   const { camera: l, size: c, gl: h, raycaster: hoverRaycaster } = uM(),
+    projectScrollRoot = h.domElement.closest('.portfolio'),
     d = Ze.useRef([]),
     hoveredLift = Ze.useRef(null),
     cursorPosition = Ze.useRef({x:0,y:0,valid:false}),
@@ -47382,7 +47397,7 @@ function xD({
           if ($.visible) fadeCircleCard($, e === q ? 1 : alpha, fadeCache.current);
           if (e === q) {
             $.position.copy(flight.from).lerp(_.current, travel);
-            m.current.set(p.current.pitch, p.current.yaw + (s.projectTurn ?? 0) * 0.36, 0);
+            m.current.set(p.current.pitch, p.current.yaw + Math.min(1, (projectScrollRoot?.scrollTop ?? 0) / 180) * 0.36, 0);
             g.current.setFromEuler(m.current).premultiply(C.quaternion);
             if (flight.snap) { $.quaternion.copy(g.current); flight.snap = false; }
             else if (raw < 1) $.quaternion.copy(flight.rotation).slerp(g.current, travel);
@@ -47395,7 +47410,7 @@ function xD({
             $.quaternion.copy(row.orientation);
           }
         }),
-        (e !== null || row.moving || row.pitchMoving || liftMoving.current || flight.elapsed < 2) && (h.shadowMap.needsUpdate = !0));
+        (row.moving || row.pitchMoving || liftMoving.current || flight.elapsed < 2) && (h.shadowMap.needsUpdate = !0));
     }));
   const P = (N, U) => {
     e === U &&
@@ -47504,7 +47519,7 @@ function xD({
       mt.jsx(vD, {
         fps: s.frameRate,
         settleMs: 850,
-        isMoving: () => p.current.active || homeMotion.current.moving || homeMotion.current.pitchMoving || hoverDecision.current.pending || liftMoving.current || (focusFlight.current.elapsed < 2 || rowAlpha.current < 1),
+        isMoving: () => p.current.active || homeMotion.current.moving || homeMotion.current.pitchMoving || hoverDecision.current.pending || liftMoving.current || focusFlight.current.elapsed < 2 || Math.abs(rowAlpha.current - (e === null ? 1 : 0)) > 0.001,
       }),
     ],
   });
@@ -47513,7 +47528,7 @@ const wD = Ze.memo(function (e) {
   return mt.jsx($N, {
     frameloop: "never",
     shadows: {type: e.config.shadowFilter === 'Soft' ? tr : Af},
-    dpr: e.config.renderPixelRatio,
+    dpr: Math.min(e.config.renderPixelRatio, window.devicePixelRatio || 1, 1.75),
     camera: { fov: e.config.fov, near: 0.1, far: 1e3 },
     gl: { antialias: !0, alpha: !1 },
     onPointerMissed: () => e.onHover(null),

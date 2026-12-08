@@ -25,6 +25,12 @@ The production entry is `site/index.html`. The shared screen and Three.js implem
 
 Interaction helpers are readable modules in `site/assets/`: `hero-controls.js` holds design defaults; `home-scroll.js` handles homepage inputs; `project-color-growth.js` handles section scrolling and tint; `headline-scramble.js` handles the localized ASCII effect. Styles are in `site/assets/index-BBJkfuT6.css`.
 
+Project section transitions take 650ms and start with a small scroll gesture; color growth runs alongside the transition. Article scrolling remains native. Reaching the article's top stops there; a fresh upward gesture returns to the card. Repeated input cannot restart a committed transition. The back-to-card button also works from deeper content, with a 900ms maximum duration. Reduced motion skips the animated travel.
+
+The Three.js render scheduler sleeps when the scene settles or leaves the viewport. Bloom updates use that same scheduler, and article scrolling does not update React scene props. Rendering is capped at the device pixel ratio or 1.75, whichever is lower. Add `?profile` to inspect `canvas.dataset.renderLoop` (`sleeping`, `offscreen`, `animating`, or `settling`).
+
+Run `npm run test:production` for input, momentum, native article scrolling, boundary, reduced-motion, and cleanup regressions; then `npm run build` for bundle checks.
+
 ## Earlier prototype
 
 The original React/TypeScript prototype remains under `src/`. It is preserved for reference and is not the production entry point. To work on that earlier version:

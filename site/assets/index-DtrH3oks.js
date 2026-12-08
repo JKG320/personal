@@ -14470,7 +14470,7 @@ const Dh = ch(Ol),
     },
   ],
   zh = Ol.lazy(() =>
-    vr(() => import("./Gallery-CsqLrdB-.js?v=archive-entry-14"), [], import.meta.url).then(
+    vr(() => import("./Gallery-CsqLrdB-.js?v=responsive-scroll-15"), [], import.meta.url).then(
       (O) => ({ default: O.Gallery }),
     ),
   ),
@@ -14631,7 +14631,6 @@ function Ah({ initialScreen: O = "hero" } = {}) {
   };
   return z.jsxs("main", {
     ref: projectRoot,
-    onScroll: event => setScrollTurn(Math.min(1, event.currentTarget.scrollTop / 180)),
     className: `portfolio ${H !== null ? "is-focused" : ""} ${ml !== null ? "is-hovering" : ""} ${Ul ? "is-dragging" : ""}`,
     style: tt,
     children: [
