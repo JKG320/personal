@@ -2,10 +2,17 @@ import {createHmac, scryptSync, timingSafeEqual, randomBytes} from 'node:crypto'
 import {readJSON, writeJSON, storageReady} from './storage.js';
 export const COOKIE = 'rev000_admin';
 let passwordMemo, keyMemo;
-export const configured = () => Boolean(process.env.ADMIN_PASSWORD?.length >= 16 && storageReady());
+export function setupIssues() {
+  const length = process.env.ADMIN_PASSWORD?.length ?? 0;
+  const issues = [];
+  if (!length) issues.push('password_missing');
+  else if (length < 16 || length > 256) issues.push('password_length');
+  if (!storageReady()) issues.push('storage');
+  return issues;
+}
 function key() {
   const password = process.env.ADMIN_PASSWORD;
-  if (!password || password.length < 16) throw Object.assign(new Error('Admin setup is incomplete.'), {status:503});
+  if (!password || password.length < 16 || password.length > 256) throw Object.assign(new Error('Admin setup is incomplete.'), {status:503});
   if (passwordMemo !== password) {keyMemo=scryptSync(password, 'rev000/admin/v1', 32);passwordMemo=password;}
   return keyMemo;
 }

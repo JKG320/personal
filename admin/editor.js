@@ -18,8 +18,14 @@ function toast(message,bad=false){
   document.querySelector('.message')?.remove();
   const box=document.createElement('div');box.className='message'+(bad?' bad':'');box.setAttribute('role',bad?'alert':'status');box.textContent=message;document.body.append(box);setTimeout(()=>box.remove(),6000);
 }
-function login(configured=true,error=''){
-  root.innerHTML=`<main class="login-shell"><section class="login-card"><a class="brand" href="/">REV <span>000</span><img src="/favicon.svg" alt=""></a><div class="eyebrow">Private studio</div><h1>Your next idea.</h1><p>${configured?'Sign in to shape the stories behind your cards.':'Your editor is ready. Connect a private Vercel Blob store and set ADMIN_PASSWORD in your project’s environment variables to open it.'}</p>${configured?`<form id="login-form"><label>Password<input type="password" name="password" autocomplete="current-password" required autofocus minlength="16" maxlength="256"></label><p class="error" role="alert">${esc(error)}</p><button class="primary" type="submit">Open studio →</button></form>`:''}<footer><a href="/">Back to the collection ↗</a></footer></section></main>`;
+function login(configured=true,error='',issues=[]){
+  const setupMessages = {
+    password_missing: 'The deployment is missing ADMIN_PASSWORD. Add it in the Production environment, then redeploy.',
+    password_length: 'Set ADMIN_PASSWORD to a unique password of 16–256 characters in the Production environment, then redeploy.',
+    storage: 'Connect the private Vercel Blob store to Production with a read-write token, then redeploy.',
+  };
+  const setupMessage = issues.map(issue => setupMessages[issue]).filter(Boolean).join(' ') || 'The studio setup is incomplete.';
+  root.innerHTML=`<main class="login-shell"><section class="login-card"><a class="brand" href="/">REV <span>000</span><img src="/favicon.svg" alt=""></a><div class="eyebrow">Private studio</div><h1>Your next idea.</h1><p>${configured?'Sign in to shape the stories behind your cards.':setupMessage}</p>${configured?`<form id="login-form"><label>Password<input type="password" name="password" autocomplete="current-password" required autofocus minlength="16" maxlength="256"></label><p class="error" role="alert">${esc(error)}</p><button class="primary" type="submit">Open studio →</button></form>`:''}<footer><a href="/">Back to the collection ↗</a></footer></section></main>`;
   document.querySelector('#login-form')?.addEventListener('submit',async event=>{
     event.preventDefault();const button=event.currentTarget.querySelector('button'),password=event.currentTarget.elements.password.value;button.disabled=true;button.textContent='Signing in…';
     try{await api('/api/admin/session',{method:'POST',body:JSON.stringify({password})});await load();}
@@ -27,7 +33,7 @@ function login(configured=true,error=''){
   });
 }
 async function boot(){
-  try{const session=await api('/api/admin/session');local=session.local;if(session.authenticated)await load();else login(session.configured);}
+  try{const session=await api('/api/admin/session');local=session.local;if(session.authenticated)await load();else login(session.configured,'',session.setupIssues);}
   catch{root.innerHTML='<main class="login-shell"><section class="login-card"><h1>Studio is unavailable.</h1><p>Check your connection, then reload this page.</p><a href="/admin">Try again</a></section></main>';}
 }
 async function load(){const data=await api('/api/admin/projects');records=data.projects;revision=data.revision;conflict=false;selectProject(slot);}
