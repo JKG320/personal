@@ -1,4 +1,4 @@
-import {upload} from '@vercel/blob/client';
+import {put} from '@vercel/blob/client';
 import {createProject,createBlock,starterBlocks,TEMPLATES,validateProject,MAX_PROJECTS} from '../site/assets/content-model.js';
 import {renderBlocks,mediaURL} from '../site/assets/content-view.js';
 
@@ -10,8 +10,8 @@ let records={},revision=null,slot=0,project=createProject(0),dirty=false,busy=fa
 const drafts=new Map();
 async function api(path,options={}){
   const response=await fetch(path,{credentials:'same-origin',...options,headers:{'X-Admin-Request':'1',...(options.body&&typeof options.body==='string'?{'Content-Type':'application/json'}:{}),...options.headers}});
-  const data=await response.json();
-  if(!response.ok){const error=new Error(data.error||'Could not complete this request.');error.status=response.status;throw error;}
+  const data = await response.json().catch(() => null);
+  if(!response.ok || !data){const error=new Error(data?.error||'Could not complete this request.');error.status=response.status;throw error;}
   return data;
 }
 function toast(message,bad=false){
@@ -53,7 +53,7 @@ function blockEditor(block,index){
   if(['image','pair','gallery','split'].includes(block.type)){
     const max=block.type==='pair'?2:['image','split'].includes(block.type)?1:12;
     body+=block.images.map((image,imageIndex)=>`<div class="image-tools">${/\.(mp4|webm)$/.test(image.path)?`<video src="${esc(mediaURL(image.path,true))}" muted></video>`:`<img src="${esc(mediaURL(image.path,true))}" alt="">`}<div><input aria-label="Image description" data-image-field="alt" data-id="${block.id}" data-image="${imageIndex}" value="${esc(image.alt)}" placeholder="Describe this image for accessibility"><input class="image-caption" aria-label="Image caption" data-image-field="caption" data-id="${block.id}" data-image="${imageIndex}" value="${esc(image.caption)}" placeholder="Optional caption"><button class="quiet danger" data-action="remove-image" data-id="${block.id}" data-image="${imageIndex}">Remove</button></div></div>`).join('');
-    if(block.images.length<max)body+=`<label class="dropzone" data-upload="${block.id}"><span>Drop ${block.type==='pair'?'two images':'photos or a video'} here, or click to upload</span><small>JPEG, PNG, WebP, AVIF, GIF · MP4, WebM · up to 100 MB</small><input type="file" data-file="${block.id}" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,video/mp4,video/webm" ${max>1?'multiple':''}></label>`;
+    if(block.images.length<max)body+=`<label class="dropzone" data-upload="${block.id}"><span role="status">Drop ${block.type==='pair'?'two images':'photos or a video'} here, or click to upload</span><small>JPEG, PNG, WebP, AVIF, GIF · MP4, WebM · up to 100 MB</small><input type="file" data-file="${block.id}" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,video/mp4,video/webm" ${max>1?'multiple':''}></label>`;
     if(block.type==='split')body+=blockField(block,'Text beside the image','text',{area:true})+`<label>Image placement<select data-block-field="align" data-id="${block.id}"><option value="left" ${block.align==='left'?'selected':''}>Image on the left</option><option value="right" ${block.align==='right'?'selected':''}>Image on the right</option></select></label>`;
     body+=blockField(block,'Section caption','caption');
   }
@@ -90,37 +90,125 @@ async function save(action){
   }catch(error){if(error.status===401){toast('Your session expired. Sign in again; your draft is kept in this tab.',true);login(true);return;}if(error.status===409)conflict=true;toast(error.message,true);}
   finally{busy=false;if(document.querySelector('.studio'))render();}
 }
-async function uploadFiles(id,files){
-  if(busy)return;
-  const target=block(id);if(!target)return;
-  busy=true;render();
-  const max=target.type==='pair'?2:['image','split'].includes(target.type)?1:12;
-  let count=0;
-  for(let file of files){
-    if(target.images.length>=max){toast('This section is full. Add another section for more images.');break;}
-    const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/avif':'avif','image/gif':'gif','video/mp4':'mp4','video/webm':'webm'}[file.type];
-    if(!ext||file.size>100*1024*1024){toast('Choose a supported image or video under 100 MB.',true);continue;}
-    const zone=document.querySelector(`[data-upload="${id}"]`);if(zone)zone.querySelector('span').textContent='Uploading '+file.name+'…';
-    try{
-      let width=0,height=0;
-      // Resize large stills once at upload time, keeping the public project pages fast.
-      if(file.type.startsWith('image/')&&file.type!=='image/gif'){
-        try{const bitmap=await createImageBitmap(file);width=bitmap.width;height=bitmap.height;
-          if(file.size>1000000){const scale=Math.min(1,2400/Math.max(bitmap.width,bitmap.height));
-          const canvas=document.createElement('canvas');canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
-          const compressed=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',0.88));
-          if(compressed&&compressed.size<file.size){file=new File([compressed],file.name.replace(/\.[^.]+$/,'.webp'),{type:'image/webp'});width=canvas.width;height=canvas.height;}
-          }else bitmap.close();
-        }catch{}
-      }
-      const finalExt={'image/webp':'webp'}[file.type]||ext;
-      let result;
-      if(local)result=await api('/api/admin/upload',{method:'POST',headers:{'Content-Type':file.type},body:file});
-      else result=await upload('assets/'+crypto.randomUUID()+'.'+finalExt,file,{access:'private',handleUploadUrl:'/api/admin/upload',headers:{'X-Admin-Request':'1'},contentType:file.type,multipart:file.size>5*1024*1024});
-      target.images.push({path:result.pathname,alt:'',caption:'',fit:'cover',width,height});changed();count++;
-    }catch(error){toast(error.message||'Upload failed. Please try again.',true);}
+async function prepareMedia(file) {
+  if (!file.type.startsWith('image/') || file.type === 'image/gif') return {file};
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+    const {width, height} = bitmap;
+    const scale = Math.min(1, 2400 / Math.max(width, height));
+    if (scale === 1 && file.size <= 1_000_000) return {file, width, height};
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const compressed = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', 0.88));
+    if (compressed && compressed.type === 'image/webp' && (scale < 1 || compressed.size < file.size)) {
+      return {file: compressed, width: canvas.width, height: canvas.height};
+    }
+    return {file, width, height};
+  } catch {
+    return {file};
+  } finally {
+    bitmap?.close();
   }
-  busy=false;render();if(count)toast(`${count} upload${count===1?'':'s'} added. Save your draft to keep the layout.`);
+}
+
+const mediaExtensions = {
+  'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/avif': 'avif',
+  'image/gif': 'gif', 'video/mp4': 'mp4', 'video/webm': 'webm',
+};
+
+async function uploadMedia(file, status) {
+  const controller = new AbortController();
+  let idleTimer;
+  let lastLoaded = 0;
+  function resetTimeout() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => controller.abort(), 45_000);
+  }
+
+  resetTimeout();
+  try {
+    status('Connecting to storage…');
+    if (local) {
+      return await api('/api/admin/upload', {
+        method: 'POST', headers: {'Content-Type': file.type}, body: file, signal: controller.signal,
+      });
+    }
+    const pathname = 'assets/' + crypto.randomUUID() + '.' + mediaExtensions[file.type];
+    const multipart = file.size > 5 * 1024 * 1024;
+    const {clientToken} = await api('/api/admin/upload', {
+      method: 'POST', signal: controller.signal,
+      body: JSON.stringify({type: 'blob.generate-client-token', payload: {pathname, multipart}}),
+    });
+    resetTimeout();
+    status('Uploading…');
+    return await put(pathname, file, {
+      access: 'private', token: clientToken, contentType: file.type, multipart,
+      abortSignal: controller.signal,
+      onUploadProgress({loaded, percentage}) {
+        if (loaded > lastLoaded) {
+          lastLoaded = loaded;
+          resetTimeout();
+        }
+        status(percentage >= 100 ? 'Finishing upload…' : 'Uploading ' + Math.round(percentage) + '%');
+      },
+    });
+  } catch (error) {
+    if (controller.signal.aborted) throw new Error('The upload stalled. Please try again.');
+    throw error;
+  } finally {
+    clearTimeout(idleTimer);
+  }
+}
+
+async function uploadFiles(id, files) {
+  const target = block(id);
+  if (busy || !target || !files.length) return;
+  busy = true;
+  render();
+  const max = target.type === 'pair' ? 2 : ['image', 'split'].includes(target.type) ? 1 : 12;
+  const errors = [];
+  let count = 0;
+  try {
+    for (const original of files) {
+      if (target.images.length >= max) {
+        errors.push('This section is full. Add another section for more images.');
+        break;
+      }
+      if (!mediaExtensions[original.type] || original.size > 100 * 1024 * 1024) {
+        errors.push('Choose a supported image or video under 100 MB.');
+        continue;
+      }
+      const status = message => {
+        const label = root.querySelector(`[data-upload="${id}"] span`);
+        if (label) label.textContent = `${message} ${original.name}`;
+      };
+      try {
+        status('Preparing…');
+        const {file, width, height} = await prepareMedia(original);
+        const {pathname} = await uploadMedia(file, status);
+        target.images.push({path: pathname, alt: '', caption: '', fit: 'cover', width, height});
+        changed();
+        count++;
+      } catch (error) {
+        errors.push(original.name + ': ' + (error.message || 'Upload failed. Please try again.'));
+      }
+    }
+  } finally {
+    busy = false;
+    render();
+  }
+  if (errors.length) {
+    const message = document.createElement('p');
+    message.className = 'error';
+    message.setAttribute('role', 'alert');
+    message.textContent = errors.join(' ');
+    root.querySelector(`.edit-block[data-block-id="${id}"]`)?.append(message);
+  } else if (count) {
+    toast(`${count} upload${count === 1 ? '' : 's'} added. Save your draft to keep the layout.`);
+  }
 }
 function bind(){
   root.oninput=event=>{
