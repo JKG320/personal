@@ -12,7 +12,7 @@
 
 .login-card .login-brand {
   gap: .14em;
-  margin: 9px 0 0;
+  margin: 3px 0 0;
   color: #20231f;
   font-size: clamp(28px, 10vw, 54px);
   line-height: 1;
