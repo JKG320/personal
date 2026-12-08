@@ -14,7 +14,7 @@ export function mountProjectLayout(root) {
     // Relative bounds exclude the caption's entrance animation and current shift.
     const arrowBottom = info.offsetTop + arrow.getBoundingClientRect().bottom - info.getBoundingClientRect().top;
     const targetBottom = shadow.offsetTop + shadow.offsetHeight * 0.35;
-    const shift = Math.max(0, targetBottom - arrowBottom);
+    const shift = root.clientWidth <= 700 ? Math.max(0, targetBottom - arrowBottom) : 0;
     if (Math.abs(shift - landingShift) < 0.25) return;
     landingShift = shift;
     root.style.setProperty('--project-landing-shift', shift + 'px');
