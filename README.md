@@ -43,3 +43,5 @@ npm test
 ```
 
 Do not replace the production deployment with the older prototype build unless intentionally changing versions.
+
+Project arrows (and left/right keys on the landing) turn the card in place over 900ms, swapping at the edge-on part of the turn. Repeated clicks are ignored during a spin. Reduced motion swaps immediately. A002 is the pink test card. Homepage/archive entries retain their existing behavior. `project-spin.js` holds the shared animation coordinator.

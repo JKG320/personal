@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 
 const source = readFileSync(new URL('../site/assets/project-color-growth.js', import.meta.url), 'utf8')
-  .replace(/^import .*;\n/, '').replaceAll('export ', '');
+  .replace(/^import .*;\n/gm, '').replaceAll('export ', '');
 function setup({top = 0, reduced = false} = {}) {
   let now = 0, id = 0, draws = 0;
   const frames = new Map(), timers = new Map(), handlers = new Map();
@@ -17,6 +17,7 @@ function setup({top = 0, reduced = false} = {}) {
   const context = vm.createContext({
     controls: (_, schema) => ({get: () => defaults(schema), subscribe: () => () => {}}),
     performance: {now: () => now}, matchMedia: () => ({matches: reduced}),
+    getProjectSpin: () => ({active: false}),
     requestAnimationFrame: fn => {frames.set(++id, fn); return id;}, cancelAnimationFrame: n => frames.delete(n),
     setTimeout: fn => {timers.set(++id, fn); return id;}, clearTimeout: n => timers.delete(n),
   });

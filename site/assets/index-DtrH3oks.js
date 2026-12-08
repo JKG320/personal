@@ -1,6 +1,7 @@
 import {mountHeadlineScramble} from './headline-scramble.js';
 import {mountHomeScroll} from './home-scroll.js';
 import {mountColorGrowth} from './project-color-growth.js';
+import {startProjectSpin, cancelProjectSpin} from './project-spin.js';
 import { heroControls, gradientControls, liftControls, shadowControls } from './hero-controls.js';
 (function () {
   const W = document.createElement("link").relList;
@@ -14470,7 +14471,7 @@ const Dh = ch(Ol),
     },
   ],
   zh = Ol.lazy(() =>
-    vr(() => import("./Gallery-CsqLrdB-.js?v=gentle-scroll-18"), [], import.meta.url).then(
+    vr(() => import("./Gallery-CsqLrdB-.js?v=project-spin-19"), [], import.meta.url).then(
       (O) => ({ default: O.Gallery }),
     ),
   ),
@@ -14561,12 +14562,14 @@ function Ah({ initialScreen: O = "hero" } = {}) {
     }, []),
     gl = H === null ? null : xi[H % xi.length],
     X = Ol.useCallback((sl, source = "hero") => {
+      if (source !== 'arrow') cancelProjectSpin();
       (setProjectEntry(source), L(sl), projectRoot.current && (projectRoot.current.scrollTop = 0), setScrollTurn(0),
         hl(null),
         fl(null),
         window.setTimeout(() => Pl.current?.focus({ preventScroll: !0 }), 50));
     }, []),
     w = Ol.useCallback(() => {
+      cancelProjectSpin();
       (L(null), projectRoot.current && (projectRoot.current.scrollTop = 0), setScrollTurn(0), hl(null), Cl(!1));
     }, []),
     Nt = Ol.useCallback(() => S(!0), []),
@@ -14577,7 +14580,7 @@ function Ah({ initialScreen: O = "hero" } = {}) {
       (clearTimeout(Vl.current),
         sl === null ? (Vl.current = setTimeout(() => hl(null), 160)) : hl(sl));
     }, []);
-  (Ol.useEffect(() => () => clearTimeout(Vl.current), []),
+  (Ol.useEffect(() => () => {clearTimeout(Vl.current); cancelProjectSpin();}, []),
     Ol.useEffect(() => {
       const sl = (_l) => {
         const Al = _l.target;
@@ -14587,10 +14590,10 @@ function Ah({ initialScreen: O = "hero" } = {}) {
           ) ||
           ll !== null ||
           (_l.key === "Escape" && w(),
-          H !== null &&
+          H !== null && projectRoot.current?.scrollTop < 4 &&
             (_l.key === "ArrowRight" || _l.key === "ArrowLeft") &&
             (_l.preventDefault(),
-            X((H + (_l.key === "ArrowRight" ? 1 : kl - 1)) % kl)));
+            startProjectSpin(_l.key === "ArrowRight" ? 1 : -1, () => X((H + (_l.key === "ArrowRight" ? 1 : kl - 1)) % kl, 'arrow'))));
       };
       return (
         window.addEventListener("keydown", sl),
@@ -14599,7 +14602,7 @@ function Ah({ initialScreen: O = "hero" } = {}) {
     }, [w, ll, X, H, kl]),
     Ol.useEffect(() => {
       const sl = ol.current;
-      if (ll !== null) { if (sl && !sl.open) sl.showModal(); }
+      if (ll !== null) { cancelProjectSpin(); if (sl && !sl.open) sl.showModal(); }
       else if (sl?.open) sl.close();
     }, [ll]));
   const openProjectStory = () => projectRoot.current?.dispatchEvent(new CustomEvent('project:growth-go', {detail:1}));
@@ -14742,13 +14745,13 @@ function Ah({ initialScreen: O = "hero" } = {}) {
                 z.jsx("button", {
                   className: "project-pagination-arrow previous",
                   "aria-label": "Previous project",
-                  onClick: () => X((H + kl - 1) % kl),
+                  onClick: () => startProjectSpin(-1, () => X((H + kl - 1) % kl, 'arrow')),
                   children: z.jsx(oe, {direction: "left"}),
                 }),
                 z.jsx("button", {
                   className: "project-pagination-arrow next",
                   "aria-label": "Next project",
-                  onClick: () => X((H + 1) % kl),
+                  onClick: () => startProjectSpin(1, () => X((H + 1) % kl, 'arrow')),
                   children: z.jsx(oe, {direction: "right"}),
                 }),
               ],

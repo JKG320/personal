@@ -1,5 +1,6 @@
 import {getHomeMotion} from './home-scroll.js';
 import {getColorBloom,subscribeColorBloom} from './project-color-growth.js';
+import {getProjectSpin} from './project-spin.js';
 import { fitHeroShadow } from './hero-shadow-fit.js';
 import {
   r as Qx,
@@ -10,7 +11,7 @@ import {
   j as mt,
   p as K_,
   c as eE,
-} from "./index-DtrH3oks.js?v=gentle-scroll-18";
+} from "./index-DtrH3oks.js?v=project-spin-19";
 const Tf = "180",
   tE = { LEFT: 0, MIDDLE: 1, RIGHT: 2, ROTATE: 0, DOLLY: 1, PAN: 2 },
   nE = { ROTATE: 0, PAN: 1, DOLLY_PAN: 2, DOLLY_ROTATE: 3 },
@@ -46439,19 +46440,20 @@ function QN(s, e, t) {
 }
 // Reference front: a recessed black face with a luminous pixel asterisk.
 function pixelFace(code, glowOnly=false) {
+  const pink = code === 'A002';
   const {element,context:c}=f0(512,700,2);
-  c.fillStyle=glowOnly?'#000000':'#070809';c.fillRect(0,0,512,700);
+  c.fillStyle=glowOnly?'#000000':pink?'#b9507a':'#070809';c.fillRect(0,0,512,700);
   if(!glowOnly){
     const sheen=c.createLinearGradient(0,0,512,700);
-    sheen.addColorStop(0,'#202123');sheen.addColorStop(.35,'#0b0c0d');sheen.addColorStop(1,'#070809');
+    sheen.addColorStop(0,pink?'#f4b7d0':'#202123');sheen.addColorStop(.35,pink?'#df86ad':'#0b0c0d');sheen.addColorStop(1,pink?'#b9507a':'#070809');
     c.fillStyle=sheen;c.fillRect(0,0,512,700);
     const random=ad(672);for(let i=0;i<19000;i++){
       c.fillStyle=`rgba(255,255,255,${random()*.022})`;
       c.fillRect(random()*512,random()*700,.6,.6);
     }
-    c.font='7px monospace';c.fillStyle='#494a4b';
+    c.font='7px monospace';c.fillStyle=pink?'#75354f':'#494a4b';
     c.fillText('REV 000 / MEMORY ARCHIVE / '+code,39,653);
-    c.fillStyle='#353638';c.fillText('SOLID STATE / FIELD SERIES',39,665);
+    c.fillStyle=pink?'#75354f':'#353638';c.fillText('SOLID STATE / FIELD SERIES',39,665);
   }
   const pixels=['100010001','010010010','001010100','000111000','111111111','000111000','001010100','010010010','100010001'];
   const size=6,originX=256-27,originY=310-27;
@@ -46589,6 +46591,7 @@ function shellGrain(){
  darkShellGrain=new Xf(element);darkShellGrain.colorSpace=Nn;darkShellGrain.wrapS=darkShellGrain.wrapT=Ua;darkShellGrain.repeat.set(2,3);darkShellGrain.anisotropy=16;return darkShellGrain;
 }
 function oD(s, e, t, n, i) {
+  const pink = e === '#f0a8c3';
   const a = [
       [0.76, 0],
       [t + 0.08, n],
@@ -46613,14 +46616,15 @@ function oD(s, e, t, n, i) {
     (c.needsUpdate = !0),
     {
       shell: new Kr({
-        color: "#6a6b70", map: shellGrain(),
+        color: pink ? e : "#6a6b70", map: shellGrain(),
         roughness: .78,
         metalness: n,
         bumpMap: s,
         bumpScale: 0.008 * i,
       }),
       details: new Kr({
-        vertexColors: !0,
+        vertexColors: !pink,
+        color: pink ? '#b96589' : '#ffffff',
         roughness: .65,
         metalness: .05,
         bumpMap: s, bumpScale: .0025,
@@ -47108,6 +47112,7 @@ function xD({
     p = Ze.useRef({ active: !1, x: 0, y: 0, pitch: 0, yaw: 0 }),
     m = Ze.useRef(new _i()),
     g = Ze.useRef(new si()),
+    projectSpinRotation = Ze.useRef(new si()),
     _ = Ze.useRef(new F()),
     b = Ze.useRef(new F()),
     M = Ze.useRef(new F()),
@@ -47402,6 +47407,12 @@ function xD({
             if (flight.snap) { $.quaternion.copy(g.current); flight.snap = false; }
             else if (raw < 1) $.quaternion.copy(flight.rotation).slerp(g.current, travel);
             else $.quaternion.slerp(g.current, 1 - Math.exp(-s.focusResponse * flightDt));
+            const spin = getProjectSpin();
+            if (spin.active) {
+              m.current.set(0, spin.angle, 0);
+              projectSpinRotation.current.setFromEuler(m.current);
+              $.quaternion.copy(g.current).multiply(projectSpinRotation.current);
+            }
           } else {
             const trackX=wrap(H+row.offset);
             // Rotate around the top edge, keeping its track position unchanged.
@@ -47414,6 +47425,7 @@ function xD({
         (e !== null || row.moving || row.pitchMoving || liftMoving.current || flight.elapsed < 2) && (h.shadowMap.needsUpdate = !0));
     }));
   const P = (N, U) => {
+    if (getProjectSpin().active) return;
     e === U &&
       (N.stopPropagation(),
       Object.assign(p.current, { active: !0, x: N.clientX, y: N.clientY }),
@@ -47502,7 +47514,7 @@ function xD({
                 onPointerMove: (C) => { if(e===null)C.stopPropagation(); },
                 onPointerDown: (C) => P(C, U),
                 children: [
-                  mt.jsx(fD, { ...s, dimensions: S, code: eE(U), project: K_[U % K_.length] }, 'card'),
+                  mt.jsx(fD, { ...s, shellColor: U === 1 ? '#f0a8c3' : s.shellColor, dimensions: S, code: eE(U), project: K_[U % K_.length] }, 'card'),
                   e === null ? mt.jsxs('mesh', {
                     ref: hit => { liftHits.current[U] = hit; },
                     children: [
@@ -47520,7 +47532,7 @@ function xD({
       mt.jsx(vD, {
         fps: s.frameRate,
         settleMs: 850,
-        isMoving: () => p.current.active || homeMotion.current.moving || homeMotion.current.pitchMoving || hoverDecision.current.pending || liftMoving.current || focusFlight.current.elapsed < 2 || Math.abs(rowAlpha.current - (e === null ? 1 : 0)) > 0.001,
+        isMoving: () => getProjectSpin().active || p.current.active || homeMotion.current.moving || homeMotion.current.pitchMoving || hoverDecision.current.pending || liftMoving.current || focusFlight.current.elapsed < 2 || Math.abs(rowAlpha.current - (e === null ? 1 : 0)) > 0.001,
       }),
     ],
   });

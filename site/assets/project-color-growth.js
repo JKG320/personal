@@ -1,4 +1,5 @@
 import { controls } from './twombly-controls.js';
+import {getProjectSpin} from './project-spin.js';
 
 const tuning = controls('Color Growth', {
   Motion: {
@@ -101,6 +102,7 @@ export function mountColorGrowth(root, story) {
     publish(0);
   }
   function input(delta, source = 'wheel') {
+    if (getProjectSpin().active) return true;
     const now = performance.now(), gap = now - lastInput;
     lastInput = now;
     if (transition) return true;
@@ -153,7 +155,7 @@ export function mountColorGrowth(root, story) {
     const deltas = {ArrowDown: 95, ArrowUp: -95, PageDown: 400, PageUp: -400, Home: -1000000, ' ': event.shiftKey ? -300 : 300};
     if (event.key in deltas && input(deltas[event.key], 'key')) event.preventDefault();
   }
-  const go = event => goTo(event.detail !== 0);
+  const go = event => {if (!getProjectSpin().active) goTo(event.detail !== 0);};
   function onScroll() {
     if (transition) return;
     if (inContent && root.scrollTop < story.offsetTop - 1) { stopAtContentTop(); return; }
