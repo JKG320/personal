@@ -4,16 +4,41 @@ The reviewed production portfolio for **rev000.com**, by Jules Gates.
 
 ## Production version
 
-`site/` is the self-contained version approved on the Twombly canvas on November 24, 2026 (**01 + 02 · Hover hero → Project**, frame `d762ea9d73ec`). It preserves the exact bundled React/Three.js implementation and interaction helpers from that version. It does not require an API, environment variables, or a Twombly connection. The editor controls adapter is replaced with frozen design defaults for production.
+`site/` contains the reviewed portfolio, developed from the Twombly canvas version (**01 + 02 · Hover hero → Project**, frame `d762ea9d73ec`). The bundled React/Three.js scene and interaction helpers are preserved. A private `/admin` content studio now saves and publishes project stories through Vercel Functions and a private Blob store. The portfolio still works with its current placeholders if no content has been published. No Twombly connection is needed in production.
 
 The production version includes the black SD-card collection, collective scrolling with top-anchored bottom-edge lag, stable hover lifts, localized ASCII headline effect, project navigation, the guarded content-to-landing transition, and the updated Archive and About panels.
 
 ```sh
+npm ci
 npm run build
 npm run preview:production
 ```
 
-The build uses only Node's standard library, checks JavaScript syntax and local imports, and copies `site/` to `dist/`. No dependency installation is required for the production build. The preview is available at http://127.0.0.1:5186/.
+The build bundles the admin upload client with esbuild, checks site/API/server JavaScript and local imports, and copies `site/` to `dist/`. The static-only preview is available at http://127.0.0.1:5186/. Use the studio preview below to test API-backed content.
+
+## Private content studio
+
+Visit `/admin`. Choose a project, edit its title and landing description, select an Editorial, Gallery, or Case study starting template, and add sections. Sections support text, headings, full-width images, image pairs, galleries, image/text columns, quotes, video embeds, links, and spacing. Drag the dotted handles to reorder sections with a mouse or touch; up/down buttons provide a keyboard-friendly alternative. Drop files into image sections. Alt text and captions are editable. Large still images are resized to at most 2400px on upload; GIFs and videos retain their original files. Direct-to-Blob uploads support files up to 100MB.
+
+**Save draft** preserves edits privately without changing the website. **Publish** saves a separate public snapshot, used by the existing project content section. **Unpublish** keeps the draft and restores placeholder content. Slots A001–A015 correspond to the current cards; more projects can expand the collection to 30. The editor warns before closing with unsaved changes. Unsaved edits remain in memory while switching projects in a tab; save drafts before closing.
+
+Production setup in the `rev000` Vercel project:
+
+1. Connect a **private** Vercel Blob store with the `BLOB` prefix and read-write token enabled. This supplies `BLOB_READ_WRITE_TOKEN` and `BLOB_STORE_ID`. The connected store is `rev000-studio` (IAD1).
+2. Privately set `ADMIN_PASSWORD` to a unique password/passphrase of **16–256 characters** in the Production environment. Do not commit it, put it in browser code, or use the local preview password.
+3. Redeploy after changing environment variables. Open `/admin` and sign in.
+
+Sessions use signed, eight-hour HttpOnly/Secure/SameSite=Strict cookies. Changing `ADMIN_PASSWORD` invalidates existing sessions. Mutations enforce same-origin requests and a custom request header. Login attempts use an atomic shared limit (eight attempts per ten minutes, keyed by a salted hash of the network address). Private draft assets require the admin session; the public media endpoint serves only paths referenced by published snapshots. Content is rendered as text and structured blocks, never executable HTML. Conditional writes prevent another tab's newer edits from being silently overwritten. Published media may remain in the browser cache for up to 60 seconds after unpublishing.
+
+Local disposable preview:
+
+```sh
+npm run dev:studio
+```
+
+Visit http://127.0.0.1:5207/admin and use `local-studio-preview-only`. This fixture password and filesystem adapter are only enabled by the development script outside Vercel. Data stays in ignored `.cms-local/`; it never gets deployed or mixed with production content. For a custom local password set the `ADMIN_PASSWORD` environment variable first.
+
+Run `npm run test:admin` for authentication, cross-origin rejection, private/published asset access, validation, stale/concurrent saves, and session expiry/password rotation. `npm run test:production` checks the portfolio interactions. The Blob SDK's schema dependency uses a patched compatible Zod override; keep the dependency audit clean when updating it.
 
 ## Vercel
 

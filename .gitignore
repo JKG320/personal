@@ -8,3 +8,7 @@ artifacts/
 
 .vercel/
 .twombly/
+.cms-local/
+.env
+.env.*
+site/assets/admin.bundle.js

@@ -3,6 +3,8 @@ import {mountHomeScroll} from './home-scroll.js';
 import {mountColorGrowth} from './project-color-growth.js';
 import {startProjectSpin, cancelProjectSpin} from './project-spin.js';
 import {mountProjectLayout} from './project-layout.js';
+import {getPublishedProjects,subscribePublishedProjects} from './public-content.js';
+import {renderBlocks} from './content-view.js';
 import { heroControls, gradientControls, liftControls, shadowControls } from './hero-controls.js';
 (function () {
   const W = document.createElement("link").relList;
@@ -14472,7 +14474,7 @@ const Dh = ch(Ol),
     },
   ],
   zh = Ol.lazy(() =>
-    vr(() => import("./Gallery-CsqLrdB-.js?v=mobile-bloom-27"), [], import.meta.url).then(
+    vr(() => import("./Gallery-CsqLrdB-.js?v=studio-28"), [], import.meta.url).then(
       (O) => ({ default: O.Gallery }),
     ),
   ),
@@ -14516,8 +14518,14 @@ class _h extends Ol.Component {
     return this.state.failed ? null : this.props.children;
   }
 }
+function ProjectBlocks({blocks}) {
+  const ref=Ol.useRef(null);
+  Ol.useEffect(()=>{if(ref.current)renderBlocks(ref.current,blocks);},[blocks]);
+  return z.jsx('div',{ref,className:'content-blocks'});
+}
 function Ah({ initialScreen: O = "hero" } = {}) {
   const [base, k] = Ol.useState(bh),
+    published = Ol.useSyncExternalStore(subscribePublishedProjects,getPublishedProjects,getPublishedProjects),
     live = Ol.useSyncExternalStore(heroControls.subscribe, heroControls.get, heroControls.get),
     gradientLive = Ol.useSyncExternalStore(gradientControls.subscribe, gradientControls.get, gradientControls.get),
     liftLive = Ol.useSyncExternalStore(liftControls.subscribe, liftControls.get, liftControls.get),
@@ -14536,7 +14544,8 @@ function Ah({ initialScreen: O = "hero" } = {}) {
       shadowDistanceSoftening: shadowLive['Distance softening'],
       shadowDistanceFade: shadowLive['Distance fade'],
       shadowFadeRange: shadowLive['Fade distance'],
-    }), [base, live, gradientLive, liftLive, shadowLive]),
+      cardCount: Math.min(30,Math.max(live.Cards.cardCount,...Object.keys(published).map(slot=>Number(slot)+1))),
+    }), [base, live, gradientLive, liftLive, shadowLive, published]),
     [g] = Ol.useState(() =>
       false,
     ),
@@ -14561,7 +14570,7 @@ function Ah({ initialScreen: O = "hero" } = {}) {
     At = Ol.useCallback((sl) => {
       (k(sl), L((_l) => (_l !== null && _l >= sl.cardCount ? null : _l)));
     }, []),
-    gl = H === null ? null : xi[H % xi.length],
+    gl = H === null ? null : {...xi[H % xi.length],...published[H]},
     X = Ol.useCallback((sl, source = "hero") => {
       if (source !== 'arrow') cancelProjectSpin();
       (setProjectEntry(source), L(sl), projectRoot.current && (projectRoot.current.scrollTop = 0), setScrollTurn(0),
@@ -14830,7 +14839,7 @@ function Ah({ initialScreen: O = "hero" } = {}) {
                     z.jsx("div", {
                       className: "archive-list",
                       children: Array.from({ length: kl }, (sl, _l) => {
-                        const Al = xi[_l % xi.length];
+                        const Al = {...xi[_l % xi.length],...published[_l]};
                         return z.jsxs(
                           "button",
                           {
@@ -14969,10 +14978,12 @@ function Ah({ initialScreen: O = "hero" } = {}) {
           z.jsx('button',{className:'project-story-back',onClick:returnToCard,children:'↑ Back to card'}),
           z.jsx('p',{className:'project-story-kicker',children:Co(H)+' / FIELD NOTES'}),
           z.jsx('h2',{id:'hover-story-title',children:gl.title}),
-          z.jsx('p',{children:'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer consequat, nunc a gravida aliquam, ligula erat tempor erat, sit amet fermentum magna dolor in augue.'}),
-          z.jsx('p',{children:'Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia curae; Curabitur vitae diam non justo tincidunt varius. Donec tincidunt risus quis erat vehicula, at faucibus nunc dictum.'}),
-          z.jsx('h3',{children:'Process'}),
-          z.jsx('p',{children:'Praesent feugiat, mi quis pharetra vulputate, lacus nibh egestas est, quis porttitor nisi neque vel nulla. Suspendisse potenti. Mauris malesuada, velit quis imperdiet convallis, justo augue dignissim lorem, id efficitur urna velit nec enim.'}),
+          Array.isArray(gl.blocks) ? z.jsx(ProjectBlocks,{blocks:gl.blocks}) : z.jsxs(z.Fragment,{children:[
+            z.jsx('p',{children:'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer consequat, nunc a gravida aliquam, ligula erat tempor erat, sit amet fermentum magna dolor in augue.'}),
+            z.jsx('p',{children:'Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia curae; Curabitur vitae diam non justo tincidunt varius. Donec tincidunt risus quis erat vehicula, at faucibus nunc dictum.'}),
+            z.jsx('h3',{children:'Process'}),
+            z.jsx('p',{children:'Praesent feugiat, mi quis pharetra vulputate, lacus nibh egestas est, quis porttitor nisi neque vel nulla. Suspendisse potenti. Mauris malesuada, velit quis imperdiet convallis, justo augue dignissim lorem, id efficitur urna velit nec enim.'}),
+          ]}),
         ]}),
       }),
     ],
