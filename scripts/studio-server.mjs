@@ -4,6 +4,7 @@ import {resolve,extname,sep} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 const root=resolve(fileURLToPath(new URL('..',import.meta.url)));
 const routes={
+  '/api/ask-site':'api/ask-site.js',
   '/api/admin/session':'api/admin/session.js','/api/admin/projects':'api/admin/projects.js',
   '/api/admin/upload':'api/admin/upload.js','/api/projects':'api/projects.js','/api/media':'api/media.js',
 };

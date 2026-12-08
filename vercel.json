@@ -5,7 +5,10 @@
   "buildCommand": "node scripts/build-production.mjs",
   "outputDirectory": "dist",
   "cleanUrls": true,
-  "functions": {"api/**/*.js": {"maxDuration":30}},
+  "functions": {
+    "api/ask-site.js": {"maxDuration":30,"includeFiles":"site/chat-context.md"},
+    "api/**/*.js": {"maxDuration":30}
+  },
   "headers": [
     {
       "source": "/(.*)",
