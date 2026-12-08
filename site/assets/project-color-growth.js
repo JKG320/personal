@@ -2,7 +2,7 @@ import { controls } from './twombly-controls.js';
 
 const tuning = controls('Color Growth', {
   Motion: {
-    'Scroll resistance': [18, 8, 100, 1],
+    'Scroll resistance': [2, 1, 100, 1],
     'Return threshold (pixels)': [8, 4, 80, 1],
     'Section transition (seconds)': [0.65, 0.3, 1.2, 0.05],
     'Color growth lead-in (seconds)': [0.35, 0, 0.8, 0.05],

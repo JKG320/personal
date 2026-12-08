@@ -31,7 +31,7 @@ function setup({top = 0, reduced = false} = {}) {
   return {root, frames, timers, handlers, cleanup, dispatch, wheel, step, run, draws: () => draws, bloom: context.bloom};
 }
 test('a modest gesture grows color before scrolling, then completes smoothly despite repeated input', () => {
-  const s = setup(); s.wheel(20);
+  const s = setup(); s.wheel(2);
   assert.equal(s.root.dataset.sectionTransition, 'forward');
   s.step(100); assert.equal(s.root.scrollTop, 0); assert.ok(s.bloom().progress > 0);
   s.step(250); assert.equal(s.root.scrollTop, 0); assert.equal(s.bloom().progress, 1);
