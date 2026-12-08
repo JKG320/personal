@@ -25,7 +25,21 @@ function login(configured=true,error='',issues=[]){
     storage: 'Connect the private Vercel Blob store to Production with a read-write token, then redeploy.',
   };
   const setupMessage = issues.map(issue => setupMessages[issue]).filter(Boolean).join(' ') || 'The studio setup is incomplete.';
-  root.innerHTML=`<main class="login-shell"><section class="login-card"><a class="brand" href="/">REV <span>000</span><img src="/favicon.svg" alt=""></a><div class="eyebrow">Private studio</div><h1>Your next idea.</h1><p>${configured?'Sign in to shape the stories behind your cards.':setupMessage}</p>${configured?`<form id="login-form"><label>Password<input type="password" name="password" autocomplete="current-password" required autofocus minlength="16" maxlength="256"></label><p class="error" role="alert">${esc(error)}</p><button class="primary" type="submit">Open studio →</button></form>`:''}<footer><a href="/">Back to the collection ↗</a></footer></section></main>`;
+  root.innerHTML=`
+    <main class="login-shell">
+      <section class="login-card">
+        <header class="login-heading">
+          <div class="eyebrow">Studio</div>
+          <h1 class="brand login-brand"><strong>REV</strong> <span>000</span><img src="/favicon.svg" alt=""></h1>
+        </header>
+        ${configured ? `<form id="login-form">
+          <label>Password<input type="password" name="password" autocomplete="current-password" required autofocus minlength="16" maxlength="256"></label>
+          <p class="error" role="alert">${esc(error)}</p>
+          <button class="primary" type="submit">Open studio →</button>
+        </form>` : `<p>${esc(setupMessage)}</p>`}
+        <footer><a href="/">Back to public view</a></footer>
+      </section>
+    </main>`;
   document.querySelector('#login-form')?.addEventListener('submit',async event=>{
     event.preventDefault();const button=event.currentTarget.querySelector('button'),password=event.currentTarget.elements.password.value;button.disabled=true;button.textContent='Signing in…';
     try{await api('/api/admin/session',{method:'POST',body:JSON.stringify({password})});await load();}
