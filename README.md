@@ -50,7 +50,7 @@ To enable OpenAI answers in production:
 2. Create a secret key in [OpenAI API keys](https://platform.openai.com/api-keys).
 3. In [REV 000’s Vercel environment variables](https://vercel.com/jkg320/rev000/settings/environment-variables), add `OPENAI_API_KEY` to **Production** and mark it **Sensitive**. Paste the key directly into the value field.
 4. In [Vercel Deployments](https://vercel.com/jkg320/rev000/deployments), redeploy the latest production deployment so it picks up the variable.
-5. Open [REV 000](https://rev000.com/) and ask “What is REV 000?” A response labeled **AI assistant** confirms the connection. **Site guide** is the built-in fallback.
+5. Open [REV 000](https://rev000.com/) and ask “What is REV 000?” To verify the provider, check the response from `/api/ask-site` in the browser’s Network panel. The response has `"mode": "ai"` when OpenAI answers or `"mode": "guide"` when the site guide answers.
 
 The server uses `gpt-5.4-mini` by default. The optional `OPENAI_MODEL` environment variable can override it. AI requests are limited to 40 per UTC day across the site and 10 per network address. The chat keeps recent messages in memory until the page reloads. The server requests `store: false` on the OpenAI Responses API and uses the existing private Blob store for rate counters.
 
