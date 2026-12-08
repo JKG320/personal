@@ -67,6 +67,12 @@
 
 .loading .loading-indicator{width:16px;height:16px;background:transparent;flex-shrink:0;shape-rendering:crispEdges}
 
+/* The full down-button hit area signals entry into the story. */
+.project-pagination-arrow{transition:opacity .16s ease,visibility .16s}
+.portfolio:is([data-section-transition],:has(.project-chevron:hover),:has(.project-chevron:focus-visible)) .project-pagination-arrow{
+  opacity:0;visibility:hidden;pointer-events:none;
+}
+
 /* Mobile project landing: quieter type, a smaller card, and a matching pool of shadow. */
 @media(max-width:700px){
   .back-button{font-size:12px}

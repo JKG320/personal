@@ -14471,7 +14471,7 @@ const Dh = ch(Ol),
     },
   ],
   zh = Ol.lazy(() =>
-    vr(() => import("./Gallery-CsqLrdB-.js?v=mobile-project-22"), [], import.meta.url).then(
+    vr(() => import("./Gallery-CsqLrdB-.js?v=story-arrows-23"), [], import.meta.url).then(
       (O) => ({ default: O.Gallery }),
     ),
   ),
@@ -14590,7 +14590,7 @@ function Ah({ initialScreen: O = "hero" } = {}) {
           ) ||
           ll !== null ||
           (_l.key === "Escape" && w(),
-          H !== null && projectRoot.current?.scrollTop < 4 &&
+          H !== null && projectRoot.current?.scrollTop < 4 && !projectRoot.current?.dataset.sectionTransition &&
             (_l.key === "ArrowRight" || _l.key === "ArrowLeft") &&
             (_l.preventDefault(),
             startProjectSpin(_l.key === "ArrowRight" ? 1 : -1, () => X((H + (_l.key === "ArrowRight" ? 1 : kl - 1)) % kl, 'arrow'))));
