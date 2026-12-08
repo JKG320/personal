@@ -5,10 +5,10 @@ import vm from 'node:vm';
 
 const source = readFileSync(new URL('../site/assets/project-color-growth.js', import.meta.url), 'utf8')
   .replace(/^import .*;\n/gm, '').replaceAll('export ', '');
-function setup({top = 0, reduced = false} = {}) {
+function setup({top = 0, reduced = false, width = 1280} = {}) {
   let now = 0, id = 0, draws = 0;
   const frames = new Map(), timers = new Map(), handlers = new Map();
-  const root = {scrollTop: top, clientHeight: 800, dataset: {},
+  const root = {scrollTop: top, clientHeight: 800, clientWidth: width, dataset: {},
     style: {overflowY: 'auto', setProperty() {}}, classList: {add() {}, remove() {}},
     addEventListener: (type, fn) => handlers.set(type, fn),
     removeEventListener: type => handlers.delete(type)};
@@ -48,6 +48,14 @@ test('article wheel scrolling stays native and never publishes 3D render updates
   assert.equal(s.wheel(-50).prevented, undefined);
   for (let n = 0; n < 100; n++) {s.root.scrollTop = 1100 + n; s.dispatch('scroll');}
   assert.equal(s.draws(), before); assert.equal(s.frames.size, 0);
+});
+test('mobile color growth is wider and shorter without changing its timing or desktop shape', () => {
+  const mobile = setup({width: 390}), desktop = setup();
+  for (const s of [mobile, desktop]) {s.wheel(2); s.step(350);}
+  assert.equal(mobile.bloom().Bloom.Width, desktop.bloom().Bloom.Width * 1.65);
+  assert.equal(mobile.bloom().Bloom.Height, desktop.bloom().Bloom.Height * 0.65);
+  assert.equal(mobile.bloom().progress, desktop.bloom().progress);
+  assert.equal(mobile.root.scrollTop, 0); assert.equal(desktop.root.scrollTop, 0);
 });
 test('article stops at its top, then one small fresh gesture returns smoothly', () => {
   const s = setup({top: 840});

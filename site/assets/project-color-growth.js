@@ -13,6 +13,7 @@ const tuning = controls('Color Growth', {
     'Content tint fade (seconds)': [2, 0.2, 6, 0.1],
   },
   Bloom: {'Height': [0.9, 0.3, 1.8, 0.01], 'Width': [1, 0.5, 1.8, 0.01], 'Strength': [1, 0, 1, 0.01], 'Soft edge': [45, 15, 80, 1]},
+  'Mobile shape': {'Width multiplier': [1.65, 1, 2.5, 0.05], 'Height multiplier': [0.65, 0.3, 1, 0.05]},
   Colors: {'Core': '#b494c8', 'Warm center': '#e99c96', 'Outer halo': '#e5c8f0'},
 });
 let bloomState = {progress: 0, ...tuning.get()};
@@ -31,14 +32,18 @@ export function mountColorGrowth(root, story) {
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function publish(progress) {
-    const {Bloom, Colors, Motion} = tuning.get();
+    const {Bloom, Colors, Motion, 'Mobile shape': mobileShape} = tuning.get();
+    const mobile = root.clientWidth <= 700;
+    const shapedBloom = {...Bloom,
+      Width: Bloom.Width * (mobile ? mobileShape['Width multiplier'] : 1),
+      Height: Bloom.Height * (mobile ? mobileShape['Height multiplier'] : 1)};
     const fade = clamp((root.scrollTop / Math.max(1, story.offsetTop) - 0.08) / 0.84);
     const strength = Bloom.Strength * (1 - fade * fade * (3 - 2 * fade));
-    const signature = JSON.stringify([progress, strength, Bloom, Colors]);
+    const signature = JSON.stringify([progress, strength, shapedBloom, Colors]);
     // Native article scrolling must not redraw the offscreen Three.js scene.
     if (signature === lastBloom) return;
     lastBloom = signature;
-    bloomState = {progress, Bloom: {...Bloom, Strength: strength}, Colors};
+    bloomState = {progress, Bloom: {...shapedBloom, Strength: strength}, Colors};
     root.style.setProperty('--story-bloom', Colors['Outer halo']);
     root.style.setProperty('--story-tint-duration', (reduced() ? 0 : Motion['Content tint fade (seconds)']) + 's');
     for (const fn of listeners) fn();
