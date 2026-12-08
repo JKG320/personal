@@ -2,6 +2,7 @@ import {mountHeadlineScramble} from './headline-scramble.js';
 import {mountHomeScroll} from './home-scroll.js';
 import {mountColorGrowth} from './project-color-growth.js';
 import {startProjectSpin, cancelProjectSpin} from './project-spin.js';
+import {mountProjectLayout} from './project-layout.js';
 import { heroControls, gradientControls, liftControls, shadowControls } from './hero-controls.js';
 (function () {
   const W = document.createElement("link").relList;
@@ -14471,7 +14472,7 @@ const Dh = ch(Ol),
     },
   ],
   zh = Ol.lazy(() =>
-    vr(() => import("./Gallery-CsqLrdB-.js?v=story-arrows-23"), [], import.meta.url).then(
+    vr(() => import("./Gallery-CsqLrdB-.js?v=landing-position-24"), [], import.meta.url).then(
       (O) => ({ default: O.Gallery }),
     ),
   ),
@@ -14606,6 +14607,10 @@ function Ah({ initialScreen: O = "hero" } = {}) {
       else if (sl?.open) sl.close();
     }, [ll]));
   const openProjectStory = () => projectRoot.current?.dispatchEvent(new CustomEvent('project:growth-go', {detail:1}));
+  Ol.useLayoutEffect(() => {
+    const root = projectRoot.current;
+    if (root && H !== null) return mountProjectLayout(root);
+  }, [H]);
   const returnToCard = () => projectRoot.current?.dispatchEvent(new CustomEvent('project:growth-go', {detail:0}));
   Ol.useEffect(() => {
     const root=projectRoot.current;

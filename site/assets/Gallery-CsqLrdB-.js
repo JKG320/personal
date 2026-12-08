@@ -1,6 +1,7 @@
 import {getHomeMotion} from './home-scroll.js';
 import {getColorBloom,subscribeColorBloom} from './project-color-growth.js';
 import {getProjectSpin} from './project-spin.js';
+import {getProjectLandingShift} from './project-layout.js';
 import { fitHeroShadow } from './hero-shadow-fit.js';
 import {
   r as Qx,
@@ -11,7 +12,7 @@ import {
   j as mt,
   p as K_,
   c as eE,
-} from "./index-DtrH3oks.js?v=story-arrows-23";
+} from "./index-DtrH3oks.js?v=landing-position-24";
 const Tf = "180",
   tE = { LEFT: 0, MIDDLE: 1, RIGHT: 2, ROTATE: 0, DOLLY: 1, PAN: 2 },
   nE = { ROTATE: 0, PAN: 1, DOLLY_PAN: 2, DOLLY_ROTATE: 3 },
@@ -47373,7 +47374,7 @@ function xD({
       const tan = Math.tan(C.fov * Math.PI / 360) / C.zoom;
       const distance = S.height / (2 * tan * Math.min(0.38522, C.aspect * (c.width <= 700 ? 0.5 : 0.62)));
       C.getWorldDirection(b.current);
-      _.current.set(0, 0.28882, 0).unproject(C).sub(C.position);
+      _.current.set(0, 0.28882 - 2 * getProjectLandingShift() / Math.max(1, c.height), 0).unproject(C).sub(C.position);
       _.current.multiplyScalar(distance / Math.max(0.001, _.current.dot(b.current))).add(C.position);
       if (projectKey.current) {
         const light = projectKey.current;

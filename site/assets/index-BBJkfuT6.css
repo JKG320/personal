@@ -67,6 +67,8 @@
 
 .loading .loading-indicator{width:16px;height:16px;background:transparent;flex-shrink:0;shape-rendering:crispEdges}
 
+.project-info{transform:translate(-50%,var(--project-landing-shift,0px))}
+
 /* The full down-button hit area signals entry into the story. */
 .project-pagination-arrow{transition:opacity .16s ease,visibility .16s}
 .portfolio:is([data-section-transition],:has(.project-chevron:hover),:has(.project-chevron:focus-visible)) .project-pagination-arrow{
