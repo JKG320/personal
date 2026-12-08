@@ -11,7 +11,7 @@ import {
   j as mt,
   p as K_,
   c as eE,
-} from "./index-DtrH3oks.js?v=mobile-close-20";
+} from "./index-DtrH3oks.js?v=mobile-track-21";
 const Tf = "180",
   tE = { LEFT: 0, MIDDLE: 1, RIGHT: 2, ROTATE: 0, DOLLY: 1, PAN: 2 },
   nE = { ROTATE: 0, PAN: 1, DOLLY_PAN: 2, DOLLY_ROTATE: 3 },
@@ -47134,7 +47134,7 @@ function xD({
           cardHeight: S.height,
           cardThickness: S.thickness,
           aspect: c.width / Math.max(1, c.height),
-          framingCardCount: c.width <= 700 ? 6 : s.cardCount,
+          framingCardCount: c.width <= 700 ? 7 : s.cardCount,
         }),
       [s, S, c.width, c.height],
     ),
@@ -47190,7 +47190,7 @@ function xD({
       N.lookAt(...y.cameraTarget));
     const U = Math.max(1, c.width),
       C = Math.max(1, c.height);
-    (N.setViewOffset(U, C, U * y.viewOffsetX, C * y.viewOffsetY, U, C),
+    (N.setViewOffset(U, C, U * y.viewOffsetX, C * (y.viewOffsetY - (c.width <= 700 ? 0.08 : 0)), U, C),
       N.updateMatrixWorld(),
       (h.shadowMap.autoUpdate = !1),
       (h.shadowMap.needsUpdate = !0));
