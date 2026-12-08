@@ -10,7 +10,7 @@ import {
   j as mt,
   p as K_,
   c as eE,
-} from "./index-DtrH3oks.js?v=responsive-scroll-15";
+} from "./index-DtrH3oks.js?v=color-lead-shadow-16";
 const Tf = "180",
   tE = { LEFT: 0, MIDDLE: 1, RIGHT: 2, ROTATE: 0, DOLLY: 1, PAN: 2 },
   nE = { ROTATE: 0, PAN: 1, DOLLY_PAN: 2, DOLLY_ROTATE: 3 },
@@ -47410,7 +47410,8 @@ function xD({
             $.quaternion.copy(row.orientation);
           }
         }),
-        (row.moving || row.pitchMoving || liftMoving.current || flight.elapsed < 2) && (h.shadowMap.needsUpdate = !0));
+        // Rotating a selected card changes its self-shadow, even after the entry flight settles.
+        (e !== null || row.moving || row.pitchMoving || liftMoving.current || flight.elapsed < 2) && (h.shadowMap.needsUpdate = !0));
     }));
   const P = (N, U) => {
     e === U &&

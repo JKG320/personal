@@ -20,7 +20,7 @@ function setup({top = 0, reduced = false} = {}) {
     requestAnimationFrame: fn => {frames.set(++id, fn); return id;}, cancelAnimationFrame: n => frames.delete(n),
     setTimeout: fn => {timers.set(++id, fn); return id;}, clearTimeout: n => timers.delete(n),
   });
-  vm.runInContext(source + '\nthis.mount = mountColorGrowth; this.subscribe = subscribeColorBloom;', context);
+  vm.runInContext(source + '\nthis.mount = mountColorGrowth; this.subscribe = subscribeColorBloom; this.bloom = getColorBloom;', context);
   context.subscribe(() => draws++);
   const cleanup = context.mount(root, {offsetTop: 800});
   const event = {target: {closest: () => false}, preventDefault() {this.prevented = true;}};
@@ -28,13 +28,15 @@ function setup({top = 0, reduced = false} = {}) {
   const wheel = (deltaY, props = {}) => dispatch('wheel', {deltaY, deltaX: 0, deltaMode: 0, ...props});
   const step = (ms = 16) => {now += ms; const pending = [...frames.values()]; frames.clear(); pending.forEach(fn => fn(now));};
   const run = () => {for (let n = 0; n < 80 && frames.size; n++) step();};
-  return {root, frames, timers, handlers, cleanup, dispatch, wheel, step, run, draws: () => draws};
+  return {root, frames, timers, handlers, cleanup, dispatch, wheel, step, run, draws: () => draws, bloom: context.bloom};
 }
-test('a modest wheel gesture starts a single sub-second transition, without waiting for bloom', () => {
+test('a modest gesture grows color before scrolling, then completes smoothly despite repeated input', () => {
   const s = setup(); s.wheel(20);
   assert.equal(s.root.dataset.sectionTransition, 'forward');
-  s.step(100); assert.ok(s.root.scrollTop > 0);
-  for (let n = 0; n < 40; n++) {s.wheel(n % 2 ? 150 : -150); s.step();}
+  s.step(100); assert.equal(s.root.scrollTop, 0); assert.ok(s.bloom().progress > 0);
+  s.step(250); assert.equal(s.root.scrollTop, 0); assert.equal(s.bloom().progress, 1);
+  s.step(100); assert.ok(s.root.scrollTop > 0); assert.equal(s.bloom().progress, 1);
+  for (let n = 0; n < 55; n++) {s.wheel(n % 2 ? 150 : -150); s.step();}
   assert.equal(s.root.scrollTop, 800);
   assert.equal(s.root.style.overflowY, 'auto'); assert.equal(s.frames.size, 0);
 });

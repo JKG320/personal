@@ -5,6 +5,8 @@ const tuning = controls('Color Growth', {
     'Scroll resistance': [18, 8, 100, 1],
     'Return threshold (pixels)': [8, 4, 80, 1],
     'Section transition (seconds)': [0.65, 0.3, 1.2, 0.05],
+    'Color growth lead-in (seconds)': [0.35, 0, 0.8, 0.05],
+    'Forward transition (seconds)': [0.85, 0.4, 1.4, 0.05],
     'Content tint hold (seconds)': [2.5, 0, 10, 0.1],
     'Content tint fade (seconds)': [2, 0.2, 6, 0.1],
   },
@@ -61,12 +63,14 @@ export function mountColorGrowth(root, story) {
   function tick(now) {
     frame = 0;
     if (!transition) return;
-    const {from, to, start, duration, forward} = transition;
-    const p = clamp((now - start) / duration);
+    const {from, to, start, duration, forward, lead} = transition;
+    const elapsed = now - start;
+    const p = clamp((elapsed - lead) / duration);
     // Short cubic easing: prompt acceleration, soft arrival, no spring overshoot.
     const eased = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
     root.scrollTop = from + (to - from) * eased;
-    publish(forward ? Math.sin(Math.PI * Math.min(1, p * 1.35)) : 0);
+    const growth = lead > 0 ? clamp(elapsed / lead) : 1;
+    publish(forward ? growth * growth * (3 - 2 * growth) : 0);
     if (p === 1) finish(to, forward);
     else frame = requestAnimationFrame(tick);
   }
@@ -79,8 +83,10 @@ export function mountColorGrowth(root, story) {
     publish(0);
     if (reduced()) { finish(to, forward); return; }
     const distance = Math.abs(to - root.scrollTop) / Math.max(1, root.clientHeight);
+    const motion = tuning.get().Motion;
     transition = {from: root.scrollTop, to, forward, start: performance.now(),
-      duration: Math.min(900, tuning.get().Motion['Section transition (seconds)'] * 1000 * Math.max(1, Math.sqrt(distance)))};
+      lead: forward ? motion['Color growth lead-in (seconds)'] * 1000 : 0,
+      duration: Math.min(900, motion[forward ? 'Forward transition (seconds)' : 'Section transition (seconds)'] * 1000 * Math.max(1, Math.sqrt(distance)))};
     root.dataset.sectionTransition = forward ? 'forward' : 'return-landing';
     root.style.overflowY = 'hidden';
     frame = requestAnimationFrame(tick);
