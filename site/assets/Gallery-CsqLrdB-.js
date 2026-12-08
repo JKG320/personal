@@ -11,7 +11,7 @@ import {
   j as mt,
   p as K_,
   c as eE,
-} from "./index-DtrH3oks.js?v=mobile-track-21";
+} from "./index-DtrH3oks.js?v=mobile-project-22";
 const Tf = "180",
   tE = { LEFT: 0, MIDDLE: 1, RIGHT: 2, ROTATE: 0, DOLLY: 1, PAN: 2 },
   nE = { ROTATE: 0, PAN: 1, DOLLY_PAN: 2, DOLLY_ROTATE: 3 },
@@ -47371,7 +47371,7 @@ function xD({
       if (projectFront.current) projectFront.current.intensity += ((e === null ? s.frontFillIntensity : 0) - projectFront.current.intensity) * envBlend;
       if (floorShadow.current) floorShadow.current.opacity = s.shadowOpacity * alpha;
       const tan = Math.tan(C.fov * Math.PI / 360) / C.zoom;
-      const distance = S.height / (2 * tan * Math.min(0.38522, C.aspect * 0.62));
+      const distance = S.height / (2 * tan * Math.min(0.38522, C.aspect * (c.width <= 700 ? 0.5 : 0.62)));
       C.getWorldDirection(b.current);
       _.current.set(0, 0.28882, 0).unproject(C).sub(C.position);
       _.current.multiplyScalar(distance / Math.max(0.001, _.current.dot(b.current))).add(C.position);

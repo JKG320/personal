@@ -14471,7 +14471,7 @@ const Dh = ch(Ol),
     },
   ],
   zh = Ol.lazy(() =>
-    vr(() => import("./Gallery-CsqLrdB-.js?v=mobile-track-21"), [], import.meta.url).then(
+    vr(() => import("./Gallery-CsqLrdB-.js?v=mobile-project-22"), [], import.meta.url).then(
       (O) => ({ default: O.Gallery }),
     ),
   ),

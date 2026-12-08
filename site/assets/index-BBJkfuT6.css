@@ -66,3 +66,12 @@
 .about-inline-link[href="https://julesgates.com"]{text-decoration:none}.about-inline-link[href="https://julesgates.com"]:hover,.about-inline-link[href="https://julesgates.com"]:focus-visible{text-decoration:underline}
 
 .loading .loading-indicator{width:16px;height:16px;background:transparent;flex-shrink:0;shape-rendering:crispEdges}
+
+/* Mobile project landing: quieter type, a smaller card, and a matching pool of shadow. */
+@media(max-width:700px){
+  .back-button{font-size:12px}
+  .project-info h1{font-size:clamp(42px,6.6svh,58px)}
+  .project-info p{font-weight:400}
+  .project-shadow{width:min(52vw,230px)}
+  .project-chevron svg{width:22px;height:14px}
+}
