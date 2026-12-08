@@ -5,25 +5,39 @@ const suggestions = [
   'Who made this site?',
 ];
 
+const bubbleIcon = `
+  <svg class="site-chat-icon site-chat-bubble-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="M20.5 13.5a4.5 4.5 0 0 1-4.5 4.5H10l-4.5 3v-3.7a4.5 4.5 0 0 1-2-3.8v-5A4.5 4.5 0 0 1 8 4h8a4.5 4.5 0 0 1 4.5 4.5z"
+      stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+    <g fill="currentColor">
+      <circle cx="8.5" cy="11" r=".85" />
+      <circle cx="12" cy="11" r=".85" />
+      <circle cx="15.5" cy="11" r=".85" />
+    </g>
+  </svg>`;
+const closeIcon = `
+  <svg class="site-chat-icon site-chat-close-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+  </svg>`;
+
 const widget = document.createElement('div');
 widget.className = 'site-chat';
 widget.innerHTML = `
   <button class="site-chat-launcher" type="button" aria-label="Open site chat"
       aria-expanded="false" aria-controls="site-chat-panel">
-    <span class="site-chat-icon" aria-hidden="true"></span>
+    ${bubbleIcon}
+    ${closeIcon}
   </button>
   <section id="site-chat-panel" class="site-chat-panel" role="dialog"
       aria-labelledby="site-chat-title" hidden>
     <header class="site-chat-header">
-      <span class="site-chat-brand" aria-hidden="true"><span class="site-chat-icon"></span></span>
-      <div>
-        <span class="site-chat-kicker">REV 000</span>
-        <h2 id="site-chat-title" tabindex="-1">Ask the archive</h2>
-      </div>
-      <button class="site-chat-close" type="button" aria-label="Close site chat">×</button>
+      <h2 id="site-chat-title" tabindex="-1">Ask the archive</h2>
+      <button class="site-chat-close" type="button" aria-label="Close site chat">${closeIcon}</button>
     </header>
     <div class="site-chat-thread" tabindex="0" role="region" aria-label="Chat transcript">
       <div class="site-chat-intro">
+        <span class="site-chat-welcome-icon" aria-hidden="true">${bubbleIcon}</span>
+        <h3>Ask about REV 000</h3>
         <p>Ask about a project, the cards, or how to get around the site.</p>
         <div class="site-chat-suggestions" aria-label="Suggested questions"></div>
       </div>
@@ -35,7 +49,12 @@ widget.innerHTML = `
         <textarea aria-label="Your question" aria-describedby="site-chat-privacy"
             name="question" placeholder="Ask about REV 000…" rows="2" maxlength="800" required></textarea>
         <button class="site-chat-send" type="submit" aria-label="Send question"
-            title="Send question" disabled>↑</button>
+            title="Send question" disabled>
+          <svg class="site-chat-icon site-chat-send-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 19V5m-6 6 6-6 6 6" stroke="currentColor" stroke-width="1.7"
+              stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
       </div>
       <p id="site-chat-privacy">Messages may be sent to OpenAI. Avoid sharing personal information.</p>
     </form>
@@ -52,6 +71,7 @@ const status = widget.querySelector('.site-chat-status');
 const form = widget.querySelector('form');
 const input = widget.querySelector('textarea');
 const send = widget.querySelector('.site-chat-send');
+const intro = widget.querySelector('.site-chat-intro');
 const suggestionList = widget.querySelector('.site-chat-suggestions');
 
 const conversation = [];
@@ -70,7 +90,7 @@ function updateViewport() {
 function setOpen(open) {
   panel.hidden = !open;
   launcher.setAttribute('aria-expanded', String(open));
-  launcher.setAttribute('aria-label', open ? 'Close site chat' : 'Open site chat');
+  launcher.setAttribute('aria-label', open ? 'Collapse site chat' : 'Open site chat');
   updateViewport();
   if (open) {
     const firstFocus = matchMedia('(pointer: coarse)').matches ? heading : input;
@@ -149,13 +169,20 @@ function requestBody(question) {
 
 async function ask(question) {
   if (pending || !question) return;
-  if (document.activeElement === send) input.focus({preventScroll: true});
+  const activeElement = document.activeElement;
+  if (suggestionList.contains(activeElement)) {
+    const nextFocus = matchMedia('(pointer: coarse)').matches ? heading : input;
+    nextFocus.focus({preventScroll: true});
+  } else if (activeElement === send) {
+    input.focus({preventScroll: true});
+  }
   const submittedFromComposer = input.value.trim() === question;
   pending = true;
   if (submittedFromComposer) input.value = '';
   updateComposer();
   status.textContent = 'Looking through the archive…';
   status.classList.remove('is-error');
+  intro.hidden = true;
   appendMessage('user', question);
 
   const controller = new AbortController();

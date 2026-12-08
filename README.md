@@ -42,7 +42,7 @@ Run `npm run test:admin` for authentication, cross-origin rejection, private/pub
 
 ## Site chat
 
-Click the square button at the bottom right of the collection or a project. The chat answers from [the site guide](site/chat-context.md) and published project stories. Edit the guide when site navigation or information changes. Drafts are excluded.
+Click the round button at the bottom right of the collection or a project. The chat answers from [the site guide](site/chat-context.md) and published project stories. Edit the guide when site navigation or information changes. Drafts are excluded.
 
 To enable OpenAI answers in production:
 
