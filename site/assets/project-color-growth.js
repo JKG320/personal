@@ -6,6 +6,7 @@ const tuning = controls('Color Growth', {
     'Return threshold (pixels)': [8, 4, 80, 1],
     'Section transition (seconds)': [0.65, 0.3, 1.2, 0.05],
     'Color growth lead-in (seconds)': [0.35, 0, 0.8, 0.05],
+    'Color hold before scroll (seconds)': [0.5, 0, 1.5, 0.05],
     'Forward transition (seconds)': [0.85, 0.4, 1.4, 0.05],
     'Content tint hold (seconds)': [2.5, 0, 10, 0.1],
     'Content tint fade (seconds)': [2, 0.2, 6, 0.1],
@@ -63,9 +64,9 @@ export function mountColorGrowth(root, story) {
   function tick(now) {
     frame = 0;
     if (!transition) return;
-    const {from, to, start, duration, forward, lead} = transition;
+    const {from, to, start, duration, forward, lead, hold} = transition;
     const elapsed = now - start;
-    const p = clamp((elapsed - lead) / duration);
+    const p = clamp((elapsed - lead - hold) / duration);
     // Short cubic easing: prompt acceleration, soft arrival, no spring overshoot.
     const eased = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
     root.scrollTop = from + (to - from) * eased;
@@ -86,6 +87,7 @@ export function mountColorGrowth(root, story) {
     const motion = tuning.get().Motion;
     transition = {from: root.scrollTop, to, forward, start: performance.now(),
       lead: forward ? motion['Color growth lead-in (seconds)'] * 1000 : 0,
+      hold: forward ? motion['Color hold before scroll (seconds)'] * 1000 : 0,
       duration: Math.min(900, motion[forward ? 'Forward transition (seconds)' : 'Section transition (seconds)'] * 1000 * Math.max(1, Math.sqrt(distance)))};
     root.dataset.sectionTransition = forward ? 'forward' : 'return-landing';
     root.style.overflowY = 'hidden';

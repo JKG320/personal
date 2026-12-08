@@ -14470,7 +14470,7 @@ const Dh = ch(Ol),
     },
   ],
   zh = Ol.lazy(() =>
-    vr(() => import("./Gallery-CsqLrdB-.js?v=color-lead-shadow-16"), [], import.meta.url).then(
+    vr(() => import("./Gallery-CsqLrdB-.js?v=color-hold-17"), [], import.meta.url).then(
       (O) => ({ default: O.Gallery }),
     ),
   ),

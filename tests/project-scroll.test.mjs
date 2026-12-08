@@ -27,7 +27,7 @@ function setup({top = 0, reduced = false} = {}) {
   function dispatch(type, props) {const e = {...event, ...props}; handlers.get(type)?.(e); return e;}
   const wheel = (deltaY, props = {}) => dispatch('wheel', {deltaY, deltaX: 0, deltaMode: 0, ...props});
   const step = (ms = 16) => {now += ms; const pending = [...frames.values()]; frames.clear(); pending.forEach(fn => fn(now));};
-  const run = () => {for (let n = 0; n < 80 && frames.size; n++) step();};
+  const run = () => {for (let n = 0; n < 140 && frames.size; n++) step();};
   return {root, frames, timers, handlers, cleanup, dispatch, wheel, step, run, draws: () => draws, bloom: context.bloom};
 }
 test('a modest gesture grows color before scrolling, then completes smoothly despite repeated input', () => {
@@ -35,6 +35,7 @@ test('a modest gesture grows color before scrolling, then completes smoothly des
   assert.equal(s.root.dataset.sectionTransition, 'forward');
   s.step(100); assert.equal(s.root.scrollTop, 0); assert.ok(s.bloom().progress > 0);
   s.step(250); assert.equal(s.root.scrollTop, 0); assert.equal(s.bloom().progress, 1);
+  s.step(500); assert.equal(s.root.scrollTop, 0); assert.equal(s.bloom().progress, 1);
   s.step(100); assert.ok(s.root.scrollTop > 0); assert.equal(s.bloom().progress, 1);
   for (let n = 0; n < 55; n++) {s.wheel(n % 2 ? 150 : -150); s.step();}
   assert.equal(s.root.scrollTop, 800);
