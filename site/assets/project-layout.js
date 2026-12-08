@@ -1,7 +1,8 @@
 let landingShift = 0;
-export const getProjectLandingShift = () => landingShift;
+let cardShift = 0;
+export const getProjectLandingShift = () => cardShift;
 
-// Move the card and caption as one composition, regardless of description wrapping.
+// Balance the mobile card and caption independently as the description wraps.
 export function mountProjectLayout(root) {
   const info = root.querySelector('.project-info');
   const arrow = root.querySelector('.project-chevron svg');
@@ -13,10 +14,17 @@ export function mountProjectLayout(root) {
     if (!alive) return;
     // Relative bounds exclude the caption's entrance animation and current shift.
     const arrowBottom = info.offsetTop + arrow.getBoundingClientRect().bottom - info.getBoundingClientRect().top;
-    const targetBottom = shadow.offsetTop + shadow.offsetHeight * 0.35;
-    const shift = root.clientWidth <= 700 ? Math.max(0, targetBottom - arrowBottom) : 0;
-    if (Math.abs(shift - landingShift) < 0.25) return;
+    const mobile = root.clientWidth <= 700;
+    const targetBottom = shadow.offsetTop - 8;
+    const shift = mobile ? Math.max(0, targetBottom - arrowBottom) : 0;
+    const baseCardCenter = root.clientHeight * 0.35559;
+    // Lower the card independently while leaving space before the title on short phones.
+    const extra = Math.max(0, Math.min(36, info.offsetTop - baseCardCenter - root.clientWidth * 0.25 - 24));
+    const nextCardShift = mobile ? shift + extra : 0;
+    root.style.setProperty('--project-card-center', (baseCardCenter + nextCardShift) + 'px');
+    if (Math.abs(shift - landingShift) < 0.25 && Math.abs(nextCardShift - cardShift) < 0.25) return;
     landingShift = shift;
+    cardShift = nextCardShift;
     root.style.setProperty('--project-landing-shift', shift + 'px');
     window.dispatchEvent(new Event('project:motion'));
   }
@@ -29,6 +37,8 @@ export function mountProjectLayout(root) {
   return () => {
     alive = false; cancelAnimationFrame(frame); observer.disconnect();
     window.removeEventListener('resize', schedule);
-    landingShift = 0; root.style.removeProperty('--project-landing-shift');
+    landingShift = 0; cardShift = 0;
+    root.style.removeProperty('--project-landing-shift');
+    root.style.removeProperty('--project-card-center');
   };
 }
