@@ -11,7 +11,7 @@ import {
   j as mt,
   p as K_,
   c as eE,
-} from "./index-DtrH3oks.js?v=project-spin-19";
+} from "./index-DtrH3oks.js?v=mobile-close-20";
 const Tf = "180",
   tE = { LEFT: 0, MIDDLE: 1, RIGHT: 2, ROTATE: 0, DOLLY: 1, PAN: 2 },
   nE = { ROTATE: 0, PAN: 1, DOLLY_PAN: 2, DOLLY_ROTATE: 3 },
@@ -46761,7 +46761,9 @@ function dD(s) {
     K = 0,
     xe = 0;
   const Ie = [];
-  for (const re of [-b, b])
+  // Fit a smaller section of the row on phones; retain all card positions for swiping.
+  const framingHalf = ((Math.min(g, s.framingCardCount ?? g) - 1) * _) / 2;
+  for (const re of [-framingHalf, framingHalf])
     for (const ue of [-e / 2, e / 2])
       for (const Re of [-S, S])
         for (const ke of [-n / 2, n / 2]) {
@@ -47132,6 +47134,7 @@ function xD({
           cardHeight: S.height,
           cardThickness: S.thickness,
           aspect: c.width / Math.max(1, c.height),
+          framingCardCount: c.width <= 700 ? 6 : s.cardCount,
         }),
       [s, S, c.width, c.height],
     ),
