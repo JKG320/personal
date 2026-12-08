@@ -11,6 +11,7 @@
 .portfolio[data-bottom-transition]{scroll-snap-type:none!important;scroll-behavior:auto!important}
 .portfolio[data-bottom-transition] .project-story{background:var(--story-gradient-edge)!important;margin-top:-1px}
 .back-button:focus-visible{outline:none}
+.close-button:focus-visible{outline:none;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 
 .portfolio[data-bottom-transition] .project-story{background:linear-gradient(180deg,color-mix(in srgb,var(--story-bloom,#e5c8f0) 42%,transparent) 0%,color-mix(in srgb,var(--story-bloom,#e5c8f0) 20%,transparent) 24%,transparent 62%),var(--story-gradient-edge)!important}
 
